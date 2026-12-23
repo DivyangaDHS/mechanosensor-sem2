@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>FYP Portfolio | Ego-Motion Cancellation in Vibration-Based Mechanosensors</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="FYP, mechanosensor, ego-motion, ESN, tactile sensing, robotics" name="keywords">
+    <meta content="Final Year Project Portfolio - Cancellation of Self-Sensing due to Ego-Motion of Vibration Based Mechanosensors" name="description">
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <!-- Icon Font Stylesheet -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Bootstrap -->
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+    /* Main palette */
+    --primary: #00AEEF;          /* Strong blue */
+    --primary-dark: #008CC0;     /* Darker blue for hover states */
+    --accent: #E20613;           /* Strong red */
+    --accent-light: #E3575F;     /* Softer red */
+    --secondary: #5EC5F0;        /* Light blue */
+    --new1:#000042;
+
+    /* Light theme backgrounds */
+    --dark: #FFFFFF;             /* Main page background */
+    --dark2: #F4FAFD;            /* Alternate section background */
+    --dark3: #EAF7FC;            /* Cards and smaller containers */
+    --card-bg: #FFFFFF;
+
+    /* Borders and text */
+    --border: rgba(0, 174, 239, 0.18);
+    --text: #16202A;
+    --text-muted: #5F6B75;
+    --light: #FFFFFF;
+}
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--dark);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--dark); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 3px; }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            background: rgba(13,17,23,0.95) !important;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 !important;
+        }
+        .navbar-brand h2 {
+            font-family: 'DM Serif Display', sans-serif;
+            font-size: 1.2rem;
+            color: var(--primary) !important;
+            letter-spacing: -0.5px;
+        }
+        .navbar-brand span { color: var(--dark); }
+        .nav-link {
+            color: var(--text-muted) !important;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            padding: 1.5rem 1rem !important;
+            transition: color 0.2s;
+        }
+        .nav-link:hover, .nav-link.active { color: var(--primary) !important; }
+        .navbar-toggler { border-color: var(--border) !important; }
+        .navbar-toggler-icon { filter: invert(1); }
+
+        /* ===== HERO ===== */
+        .hero {
+            min-height: 100vh;
+            background: radial-gradient(ellipse at 20% 50%, rgba(0,201,167,0.12) 0%, transparent 60%),
+                        radial-gradient(ellipse at 80% 20%, rgba(123,94,167,0.1) 0%, transparent 50%),
+                        var(--new1);
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            padding: 6rem 0 4rem;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: 
+                linear-gradient(rgba(0,201,167,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,201,167,0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+
+            pointer-events: none;
+        }
+
+        .hero-title{
+            opacity:0;
+            transform:translateX(-160px);
+            animation:floatIn 1s ease-out forwards;
+        }
+
+        @keyframes floatIn{
+            from{
+                opacity:0;
+                transform:translatex(-160px);
+            }
+
+            to{
+                opacity:1;
+                transform:translatex(0);
+            }
+        }
+        
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0,201,167,0.1);
+            border: 1px solid rgba(0,201,167,0.3);
+            color: var(--primary);
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            padding: 6px 14px;
+            border-radius: 100px;
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.05em;
+        }
+        .hero-badge .dot {
+            width: 6px; height: 6px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.5); }
+        }
+        .hero h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            line-height: 1.15;
+            color: var(--dark2);
+            margin-bottom: 1.5rem;
+        }
+        .hero h1 span { color: var(--primary); }
+        .hero p {
+            font-size: 1.1rem;
+            color: var(--secondary);
+            line-height: 1.8;
+            max-width: 580px;
+            margin-bottom: 2rem;
+        }
+        .hero-stats {
+            display: flex;
+            gap: 2rem;
+            margin-top: 2.5rem;
+            flex-wrap: wrap;
+        }
+        .hero-stat-item { text-align: left; }
+        .hero-stat-item .number {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .hero-stat-item .label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .hero-visual {
+            position: relative;
+        }
+        .hero-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+        .sensor-diagram {
+            text-align: center;
+            padding: 1rem;
+        }
+        .sensor-diagram svg { max-width: 100%; }
+        .btn-primary-custom {
+            background: var(--primary);
+            color: var(--dark);
+            border: none;
+            padding: 0.75rem 2rem;
+            font-weight: 700;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            letter-spacing: 0.03em;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary-custom:hover {
+            background: var(--primary-dark);
+            color: var(--dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,201,167,0.3);
+        }
+        .btn-outline-custom {
+            background: var(--primary);
+            color: var(--dark);
+            border: none;
+            padding: 0.75rem 2rem;
+            font-weight: 700;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            letter-spacing: 0.03em;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-outline-custom:hover {
+            background: var(--primary-dark);
+            color: var(--dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,201,167,0.3);
+        }
+
+        /* ===== WEEKLY PROGRESS SUMMARY ===== */
+
+.progress-summary-section {
+    background: var(--dark);
+}
+
+.week-grid {
+    display: grid;
+    grid-template-rows: repeat(7, auto);
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 1rem 1.25rem;
+}
+
+.week-tile {
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--text-muted);
+    border-radius: 0 12px 12px 0;
+    padding: 1.25rem 1.5rem;
+    transition: all 0.25s ease;
+}
+
+.week-tile:hover {
+    transform: translateY(-3px);
+    border-color: rgba(0, 174, 239, 0.35);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+/* Completed week */
+.week-tile.completed {
+    border-left-color: #3E9164;
+}
+
+/* Current week */
+.week-tile.current {
+    border-left-color: var(--primary);
+}
+
+/* Upcoming week */
+.week-tile.upcoming {
+    border-left-color: #A7B0B8;
+}
+
+.week-tile-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.55rem;
+}
+
+.week-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+}
+
+.week-status-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.completed .week-status-dot {
+    background: #3E9164;
+}
+
+.current .week-status-dot {
+    background: var(--primary);
+    box-shadow: 0 0 0 5px rgba(0, 174, 239, 0.12);
+    animation: pulse 2s infinite;
+}
+
+.upcoming .week-status-dot {
+    background: #A7B0B8;
+}
+
+.week-tile h4 {
+    color: var(--text);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+    margin: 0;
+}
+
+.week-tile h4 span {
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.week-summary {
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    line-height: 1.55;
+    margin: 0;
+}
+
+.week-status {
+    flex-shrink: 0;
+    padding: 0.25rem 0.75rem;
+    border-radius: 100px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.status-completed {
+    background: #3E9164;
+    color: #FFFFFF;
+}
+
+.status-current {
+    background: var(--primary);
+    color: #FFFFFF;
+}
+
+.status-upcoming {
+    background: rgba(167, 176, 184, 0.18);
+    color: var(--text-muted);
+    border: 1px solid rgba(167, 176, 184, 0.35);
+}
+
+.progress-overview-box {
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.progress-overview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.9rem;
+}
+
+.progress-overview-header h4 {
+    color: var(--text);
+    font-size: 1rem;
+    margin: 0;
+}
+
+.progress-percent {
+    color: var(--primary);
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+}
+
+.progress-overview-track {
+    height: 9px;
+    background: var(--dark);
+    border-radius: 100px;
+    overflow: hidden;
+}
+
+.progress-overview-fill {
+    height: 100%;
+    width: 64%;
+    border-radius: 100px;
+    background: linear-gradient(
+        90deg,
+        var(--primary),
+        var(--secondary, #5EC5F0)
+    );
+}
+
+.progress-current-text {
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    margin-top: 0.8rem;
+    margin-bottom: 0;
+}
+
+.progress-page-button {
+    display: flex;
+    justify-content: center;
+    margin-top: 2.5rem;
+}
+
+@media (max-width: 991px) {
+    .week-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 576px) {
+    .week-tile {
+        padding: 1rem;
+    }
+
+    .week-tile-header {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .week-status {
+        margin-left: 2rem;
+    }
+}
+
+        /* ===== SECTION STYLES ===== */
+        section { padding: 5rem 0; }
+        .section-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin-bottom: 0.75rem;
+        }
+        .section-title {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 800;
+            color: var(--text);
+            line-height: 1.2;
+        }
+        .section-title span { color: var(--primary); }
+        .section-divider {
+            background: var(--dark2);
+            border-top: 1px solid var(--border);
+        }
+
+        /* ===== OVERVIEW CARDS ===== */
+        .overview-section { background: var(--dark2); }
+        .feature-card {
+            background: var(--dark3);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            height: 100%;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .feature-card:hover {
+            border-color: rgba(0,201,167,0.4);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+        }
+        .feature-card .icon {
+            width: 52px; height: 52px;
+            background: rgba(0,201,167,0.1);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem;
+            color: var(--primary);
+            margin-bottom: 1.2rem;
+        }
+        .feature-card h4 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 0.75rem;
+        }
+        .feature-card p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* ===== TIMELINE / SCHEDULE ===== */
+        .schedule-section { background: var(--dark); }
+        .schedule-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 2.5rem;
+        }
+        .schedule-tab {
+            background: var(--dark3);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.25s;
+            font-family: 'Space Mono', monospace;
+            letter-spacing: -0.02em;
+        }
+        .schedule-tab:hover, .schedule-tab.active {
+            background: rgba(0,201,167,0.15);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .schedule-panel { display: none; }
+        .schedule-panel.active { display: block; animation: fadeUp 0.4s ease; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .panel-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        .panel-header {
+            background: linear-gradient(135deg, rgba(0,201,167,0.15), rgba(123,94,167,0.1));
+            border-bottom: 1px solid var(--border);
+            padding: 1.8rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .panel-week-badge {
+            background: var(--primary);
+            color: var(--dark);
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 100px;
+            white-space: nowrap;
+        }
+        .panel-header h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--text);
+            margin: 0;
+        }
+        .panel-status {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        .status-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--text-muted);
+        }
+        .status-dot.in-progress { background: #F0A500; animation: pulse 2s infinite; }
+        .status-dot.pending { background: var(--text-muted); }
+        .status-dot.done { background: var(--primary); }
+        .panel-body { padding: 2rem; }
+        .panel-body .objective-list {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 1.5rem;
+        }
+        .panel-body .objective-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 0.6rem 0;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+        .panel-body .objective-list li:last-child { border-bottom: none; }
+        .panel-body .objective-list li .check {
+            color: var(--primary);
+            font-size: 0.85rem;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        .update-box {
+            background: var(--dark3);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--primary);
+            border-radius: 8px;
+            padding: 1.2rem 1.5rem;
+            margin-top: 1.5rem;
+        }
+        .update-box .update-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--primary);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 0.4rem;
+        }
+        .update-box p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin: 0;
+            font-style: italic;
+        }
+        .deliverables-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        .deliverable-item {
+            background: var(--dark);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+        }
+        .deliverable-item .di-icon {
+            font-size: 1.6rem;
+            margin-bottom: 0.5rem;
+        }
+        .deliverable-item .di-title {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        .progress-bar-container {
+            background: var(--dark3);
+            border-radius: 100px;
+            height: 6px;
+            margin-top: 1.5rem;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 100px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transition: width 0.6s ease;
+        }
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+            font-family: 'Space Mono', monospace;
+        }
+
+        /* ===== TEAM ===== */
+        .team-section { background: var(--dark2); }
+        .team-card {
+            background: var(--dark3);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            height: 100%;
+            transition: all 0.3s;
+        }
+        .team-card:hover {
+            border-color: rgba(0,201,167,0.3);
+            transform: translateY(-4px);
+        }
+        .team-avatar {
+            width: 100px; height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Syne', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--dark);
+            margin: 0 auto 1.2rem;
+            overflow: hidden;
+            border: 3px solid var(--border);
+        }
+        .team-avatar img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+        }
+        .team-card h5 {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 0.3rem;
+        }
+        .team-card .role {
+            font-size: 0.8rem;
+            color: var(--primary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.8rem;
+            font-family: 'Space Mono', monospace;
+        }
+        .team-card p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* ===== TECH STACK ===== */
+        .tech-section { background: var(--dark); }
+        .tech-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--dark3);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            font-family: 'Space Mono', monospace;
+            font-size: 0.8rem;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.25s;
+        }
+        .tech-tag:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: rgba(0,201,167,0.05);
+        }
+        .tech-category {
+            margin-bottom: 2rem;
+        }
+        .tech-category-title {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+            font-family: 'Space Mono', monospace;
+        }
+        .tech-tags-wrap { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+        /* ===== FOOTER ===== */
+        footer {
+            background: var(--dark2);
+            border-top: 1px solid var(--border);
+            padding: 3rem 0 2rem;
+        }
+        footer p { color: var(--text-muted); font-size: 0.85rem; }
+        .footer-logo {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: var(--primary);
+            text-decoration: none;
+        }
+        .footer-links { list-style: none; padding: 0; }
+        .footer-links li { margin-bottom: 0.5rem; }
+        .footer-links a { color: var(--text-muted); text-decoration: none; font-size: 0.88rem; transition: color 0.2s; }
+        .footer-links a:hover { color: var(--primary); }
+        .footer-socials { display: flex; gap: 0.75rem; }
+        .footer-socials a {
+            width: 38px; height: 38px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: all 0.25s;
+            font-size: 0.9rem;
+        }
+        .footer-socials a:hover { border-color: var(--primary); color: var(--primary); }
+
+        /* ===== BACK TO TOP ===== */
+        #backToTop {
+            position: fixed;
+            bottom: 2rem; right: 2rem;
+            background: var(--primary);
+            color: var(--dark);
+            border: none;
+            width: 44px; height: 44px;
+            border-radius: 10px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1rem;
+            z-index: 999;
+            transition: all 0.3s;
+        }
+        #backToTop:hover { background: var(--primary-dark); transform: translateY(-2px); }
+        #backToTop.show { display: flex; }
+
+        /* ===== MISC ===== */
+        .code-accent {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.85em;
+            color: var(--primary);
+            background: rgba(0,201,167,0.08);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        .separator { height: 1px; background: var(--border); margin: 2rem 0; }
+
+        @media (max-width: 768px) {
+            .hero { padding: 5rem 0 3rem; }
+            .hero-stats { gap: 1.5rem; }
+            .panel-header { flex-direction: column; align-items: flex-start; }
+            .panel-status { margin-left: 0; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a href="index.html" class="navbar-brand d-flex align-items-center px-0 py-3">
+                <h2 class="m-0"><i class="fas fa-wave-square me-2"></i><span>MECHO</span>SENSE</h2>
+            </a>
+            <button class="navbar-toggler me-0 border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarCollapse">
+                <div class="navbar-nav ms-auto p-4 p-lg-0 gap-1">
+                    <a href="#overview" class="nav-item nav-link active">Overview</a>
+                    <a href="#schedule" class="nav-item nav-link">Schedule</a>
+                    <a href="#team" class="nav-item nav-link">Team</a>
+                    <a href="#tech" class="nav-item nav-link">Tech</a>
+                    <a href="#contact" class="nav-item nav-link">Contact</a>
+                </div>
+                <a href="https://github.com" target="_blank" class="btn-primary-custom ms-lg-3 py-2 px-4 d-none d-lg-inline-flex">
+                    <i class="fab fa-github"></i> GitHub
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero" id="home">
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-6">
+                    <div class="hero-badge">
+                        <span class="dot"></span>
+                        FYP 2026/27 · Robotics & Sensing
+                    </div>
+                    <h1 class="hero-title">
+                        Ego-Motion<br>
+                        <span>Cancellation</span> in<br>
+                        Vibration-Based<br>
+                        Mechanosensors
+                    </h1>
+                    <p> 
+                        Inspired by the remarkable sensing ability of insect antennaes, this project develops 
+                        a vibration-based robotic antenna for autonomous mobile robots. By combining tactile 
+                        sensing with a bio-inspired ego-motion cancellation algorithm, the system separates 
+                        true environmental contacts from self-induced vibrations, enabling reliable perception 
+                        in low-visibility and unstructured environments.
+                        
+                    </p>
+                    <div class="d-flex gap-3 flex-wrap">
+                        <a href="#schedule" class="btn-primary-custom">
+                            <i class="fas fa-calendar-alt"></i> View Progress
+                        </a>
+                        <a href="#overview" class="btn-outline-custom">
+                            <i class="fas fa-book-open"></i> Overview
+                        </a>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="hero-stat-item">
+                            <div class="number">14</div>
+                            <div class="label">Week Project</div>
+                        </div>
+                        <div class="hero-stat-item">
+                            <div class="number">3</div>
+                            <div class="label">Team Members</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="hero-card">
+                        <div class="sensor-diagram">
+                            <img src="img/project-diagram.png" alt="Tactile Sensing Framework" 
+                                style="width:100%; border-radius:8px;">
+                        </div>
+                        <div class="separator"></div>
+                        <div class="row g-3 text-center">
+                            <div class="col-4">
+                                <div style="font-size:0.85rem;color:var(--primary);font-weight:600;margin-top:4px">Bio-Inspired Sensing</div>
+                                <div style="font-size:0.85rem;color:var(--text);font-weight:600;margin-top:4px"><br>Artificial Robotic Antenna</div>
+                            </div>
+                            <div class="col-4">
+                                <div style="font-size:0.85rem;color:var(--text);font-weight:600;margin-top:4px">Sensor Calibration</div>
+                                <div style="font-size:0.85rem;color:var(--primary);font-weight:600;margin-top:4px"><br>Ego-Motion Cancellation</div>
+                            </div>
+                            <div class="col-4">
+                                <div style="font-size:0.85rem;color:var(--primary);font-weight:600;margin-top:4px">Echo State Networks</div>
+                                <div style="font-size:0.85rem;color:var(--text);font-weight:600;margin-top:4px"><br>Real-Time Contact Detection</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Overview -->
+    <section class="overview-section" id="overview">
+        <div class="container">
+            <div class="row mb-5">
+                <div class="col-lg-7">
+                    <div class="section-label">// PROJECT OVERVIEW</div>
+                    <h2 class="section-title">Bio-Inspired <span>Tactile Sensing</span><br>for Robotic Navigation</h2>
+                </div>
+                <div class="col-lg-5 d-flex align-items-end">
+                    <p style="color:var(--text-muted);font-size:0.95rem;line-height:1.8;margin:0">
+                        Inspired by insect antennae and mammalian whiskers, this system achieves reliable contact detection even while the robot itself is in motion.
+                    </p>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-5">
+                <div class="col-md-6 col-lg-3">
+                    <div class="feature-card">
+                        <div class="icon"><i class="fas fa-brain"></i></div>
+                        <h4>Echo State Networks</h4>
+                        <p>Reservoir computing framework used for real-time ego-motion cancellation from raw vibration sensor signals.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="feature-card">
+                        <div class="icon"><i class="fas fa-robot"></i></div>
+                        <h4>Bionic Antenna System</h4>
+                        <p>Multi-contact tactile antenna inspired by biological whisker systems for 3D object localization.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="feature-card">
+                        <div class="icon"><i class="fas fa-filter"></i></div>
+                        <h4>Real-Time Filtering</h4>
+                        <p>Online motion filtering pipeline separating ego-motion noise from genuine tactile contact signals.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="feature-card">
+                        <div class="icon"><i class="fas fa-cube"></i></div>
+                        <h4>3D Localization</h4>
+                        <p>Robust spatial mapping framework for unstructured environments including disaster zones and underwater habitats.</p>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-start">
+                <a href="project-overview.html" class="btn-primary-custom"> <i class="fas fa-book-open"></i> Read More</a>
+                </div>
+            </div>
+
+            
+    </section>
+
+    <!-- Schedule -->
+    <section class="progress-summary-section" id="schedule">
+    <div class="container">
+
+        <div class="row mb-5">
+            <div class="col-lg-7">
+                <div class="section-label">// PROJECT PROGRESS</div>
+
+                <h2 class="section-title">
+                    Weekly <span>Development</span><br>
+                    Progress
+                </h2>
+            </div>
+
+            <div class="col-lg-5 d-flex align-items-end">
+                <p style="
+                    color:var(--text-muted);
+                    font-size:0.95rem;
+                    line-height:1.8;
+                    margin:0;
+                ">
+                    A concise summary of the work completed during each
+                    project week. Detailed results, photographs and technical
+                    outcomes are available on the full progress page.
+                </p>
+            </div>
+        </div>
+
+        <!-- Overall progress -->
+        <div class="progress-overview-box">
+            <div class="progress-overview-header">
+                <h4>Overall Project Progress</h4>
+                <span class="progress-percent">64%</span>
+            </div>
+
+            <div class="progress-overview-track">
+                <div class="progress-overview-fill"></div>
+            </div>
+
+            <p class="progress-current-text">
+                Current phase: Sensor calibration, signal acquisition and
+                preparation for ESN model development.
+            </p>
+        </div>
+
+        <!-- Weekly tiles -->
+        <div class="week-grid">
+
+            <!-- Week 1 -->
+            <a href="progress.html#week1">
+            <article class="week-tile completed">
+                <div class="week-tile-header">
+                    <div class="week-title-wrap">
+                        <span class="week-status-dot"></span>
+
+                        <h4>
+                            Week 1
+                            <span>— Literature Review</span>
+                        </h4>
+                    </div>
+
+                    <span class="week-status status-completed">
+                        Completed
+                    </span>
+                </div>
+
+                <p class="week-summary">
+                    Background research about the project and identification of existing research papers about the project.
+                </p>
+            </article></a>
+
+            <!-- Week 2 -->
+            <a href="progress.html#week2">
+            <article class="week-tile completed">
+                <div class="week-tile-header">
+                    <div class="week-title-wrap">
+                        <span class="week-status-dot"></span>
+
+                        <h4>
+                            Week 2
+                            <span>— Literature Review</span>
+                        </h4>
+                    </div>
+
+                    <span class="week-status status-completed">
+                        Completed
+                    </span>
+                </div>
+
+                <p class="week-summary">
+                    Reviewed the research papers and gathered information and background knowladge about the project.
+                </p>
+            </article></a>
+
+            <!-- Week 3 -->
+            <a href="progress.html#week3">
+            <article class="week-tile completed">
+                <div class="week-tile-header">
+                    <div class="week-title-wrap">
+                        <span class="week-status-dot"></span>
+
+                        <h4>
+                            Week 3
+                            <span>— Component Research & Acquisition</span>
+                        </h4>
+                    </div>
+
+                    <span class="week-status status-completed">
+                        Completed
+                    </span>
+                </div>
+
+                <p class="week-summary">
+                    Evaluated and selected the sensors, actuators and processing hardware for the prototype.
+                </p>
+            </article></a>
+
+            <!-- Week 4 -->
+            <a href="progress.html#week4">
+            <article class="week-tile completed">
+                <div class="week-tile-header">
+                    <div class="week-title-wrap">
+                        <span class="week-status-dot"></span>
+
+                        <h4>
+                            Week 4
+                            <span>— Hardware Design & Schematic Drafting</span>
+                        </h4>
+                    </div>
+
+                    <span class="week-status status-completed">
+                        Completed
+                    </span>
+                </div>
+
+                <p class="week-summary">
+                    Developed the overall hardware architecture and system integration plan.
+                    Finalize the hardware design and 3D modeled the nessosory parts.
+                </p>
+            </article></a>
+
+            <!-- Week 5 -->
+            <a href="progress.html#week5">
+            <article class="week-tile completed">
+                <div class="week-tile-header">
+                    <div class="week-title-wrap">
+                        <span class="week-status-dot"></span>
+
+                        <h4>
+                            Week 5
+                            <span>— Hardware Design & Schematic Drafting</span>
+                        </h4>
+                    </div>
+
+                    <span class="week-status status-completed">
+                        Completed
+                    </span>
+                </div>
+
+                <p class="week-summary">
+                    Designed the robotic antenna structure, mounting mechanism and electrical interfaces.
+                </p>
+            </article></a>
+
+            <!-- Week 6 -->
+            <a href="progress.html#week6">
+            <article class="week-tile completed">
+                <div class="week-tile-header">
+                    <div class="week-title-wrap">
+                        <span class="week-status-dot"></span>
+
+                        <h4>
+                            Week 6
+                            <span>— Coding & Logic Framework Development</span>
+                        </h4>
+                    </div>
+
+                    <span class="week-status status-completed">
+                        Completed
+                    </span>
+                </div>
+
+                <p class="week-summary">
+                    Established the programming structure needed to synchronize robot movement commands with accelerometer data.
+                </p>
+            </article></a>
+
+            <!-- Week 7 -->
+            <a href="progress.html#week7">
+            <article class="week-tile completed">
+                <div class="week-tile-header">
+                    <div class="week-title-wrap">
+                        <span class="week-status-dot"></span>
+
+                        <h4>
+                            Week 7
+                            <span>— Coding & Logic Framework Development<br> & Hardware Assembly & Integration</span>
+                        </h4>
+                    </div>
+
+                    <span class="week-status status-completed">
+                        Completed
+                    </span>
+                </div>
+
+                <p class="week-summary">
+                    Implemented and tested the mobile platform and pan-tilt motion control system.
+                </p>
+            </article></a>
+
+            <!-- Week 8 -->
+            <a href="progress.html#week8">
+            <article class="week-tile completed">
+                <div class="week-tile-header">
+                    <div class="week-title-wrap">
+                        <span class="week-status-dot"></span>
+
+                        <h4>
+                            Week 8
+                            <span>— Coding & Logic Framework Development<br> & Hardware Assembly & Integrationy</span>
+                        </h4>
+                    </div>
+
+                    <span class="week-status status-completed">
+                        Completed
+                    </span>
+                </div>
+
+                <p class="week-summary">
+                    Fabricated the artificial antenna and integrated the accelerometer at its tip.
+                </p>
+            </article></a>
+
+            <!-- Week 9 -->
+            <a href="progress.html#week9">
+            <article class="week-tile completed">
+                <div class="week-tile-header">
+                    <div class="week-title-wrap">
+                        <span class="week-status-dot"></span>
+
+                        <h4>
+                            Week 9
+                            <span>— Coding & Logic Framework Development<br> & Hardware Assembly & Integration</span>
+                        </h4>
+                    </div>
+
+                    <span class="week-status status-completed">
+                        Completed
+                    </span>
+                </div>
+
+                <p class="week-summary">
+                    Assembled the complete robotic sensing platform and verified system operation.
+                </p>
+            </article></a>
+
+            <!-- Week 10 -->
+            <a href="progress.html#week10">
+            <article class="week-tile completed">
+                <div class="week-tile-header">
+                    <div class="week-title-wrap">
+                        <span class="week-status-dot"></span>
+
+                        <h4>
+                            Week 10
+                            <span>— Hardware Calibration</span>
+                        </h4>
+                    </div>
+
+                    <span class="week-status status-completed">
+                        Completed
+                    </span>
+                </div>
+
+                <p class="week-summary">
+                    Characterising sensor response and vibration behaviour for reliable data acquisition.
+                </p>
+            </article></a>
+
+            <!-- Week 11 -->
+            <a href="progress.html#week11">
+            <article class="week-tile completed">
+                <div class="week-tile-header">
+                    <div class="week-title-wrap">
+                        <span class="week-status-dot"></span>
+
+                        <h4>
+                            Week 11
+                            <span>— Offline Data Testing & Model Training</span>
+                        </h4>
+                    </div>
+
+                    <span class="week-status status-completed">
+                        Completed
+                    </span>
+                </div>
+
+                <p class="week-summary">
+                    Recording labelled vibration datasets for contact and ego-motion conditions.
+                </p>
+            </article></a>
+
+            <!-- Week 12 -->
+            <a href="progress.html#week12">
+            <article class="week-tile completed">
+                <div class="week-tile-header">
+                    <div class="week-title-wrap">
+                        <span class="week-status-dot"></span>
+
+                        <h4>
+                            Week 12
+                            <span>— Offline Data Testing & Model Training</span>
+                        </h4>
+                    </div>
+
+                    <span class="week-status status-completed">
+                        Completed
+                    </span>
+                </div>
+
+                <p class="week-summary">
+                    Training the Echo State Network to model and cancel self-induced vibrations.
+                </p>
+            </article></a>
+
+            <!-- Week 13 -->
+            <a href="progress.html#week13">
+            <article class="week-tile completed">
+                <div class="week-tile-header">
+                    <div class="week-title-wrap">
+                        <span class="week-status-dot"></span>
+
+                        <h4>
+                            Week 13
+                            <span>— Performance Evaluation & Refinement</span>
+                        </h4>
+                    </div>
+
+                    <span class="week-status status-completed">
+                        Completed
+                    </span>
+                </div>
+
+                <p class="week-summary">
+                    Assessing contact detection accuracy and ego-motion cancellation performance.
+                </p>
+            </article></a>
+
+            <!-- Week 14 -->
+            <a href="progress.html#week14">
+            <article class="week-tile current">
+                <div class="week-tile-header">
+                    <div class="week-title-wrap">
+                        <span class="week-status-dot"></span>
+
+                        <h4>
+                            Week 14
+                            <span>— Performance Evaluation & Refinement</span>
+                        </h4>
+                    </div>
+
+                    <span class="week-status status-upcoming">
+                        Upcoming
+                    </span>
+                </div>
+
+                <p class="week-summary">
+                    Optimising the complete system and preparing the final demonstration and documentation.
+                </p>
+            </article></a>
+
+        </div>
+
+        <!-- Full progress page button -->
+        <div class="progress-page-button">
+            <a href="progress.html" class="btn-primary-custom">
+                <i class="fas fa-chart-line"></i>
+                View Full Project Progress
+            </a>
+        </div>
+
+    </div>
+</section>
+
+
+    <!-- Team -->
+    <section class="team-section" id="team">
+        <div class="container">
+            <div class="row mb-5">
+                <div class="col-lg-6">
+                    <div class="section-label">// THE TEAM</div>
+                    <h2 class="section-title">Meet the <span>Researchers</span></h2>
+                </div>
+            </div>
+            <div class="row g-4">
+                <div class="col-sm-6 col-lg-3">
+                    <div class="team-card">
+                        <div class="team-avatar">
+                            <img src="img/team-member-1.jpg" alt="Member 1">
+                        </div>
+                        <h5>Divyanga D.H.S</h5>
+                        <div class="role">E/21/117</div>
+                        <a href="mailto:e21117@eng.pdn.ac.lk"
+                           style="color:var(--primary);text-decoration:none;font-size:0.95rem;">
+                               <i class="fas fa-envelope"></i> e21117@eng.pdn.ac.lk
+                        </a>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="team-card">
+                        <div class="team-avatar" style="background:linear-gradient(135deg,#7B5EA7,#a07fd4)">
+                            <img src="img/team-member-2.jpg" alt="Member 1">
+                        </div>
+                        <h5>Jayasundara J.P</h5>
+                        <div class="role">E/21/199</div>
+                        <a href="mailto:e21199@eng.pdn.ac.lk"
+                           style="color:var(--primary);text-decoration:none;font-size:0.95rem;">
+                               <i class="fas fa-envelope"></i> e21199@eng.pdn.ac.lk
+                        </a>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="team-card">
+                        <div class="team-avatar" style="background:linear-gradient(135deg,#F0A500,#f7c35f)">
+                            <img src="img/team-member-3.jpeg" alt="Member 1">
+                        </div>
+                        <h5>Kariyawasam N.G.V.K</h5>
+                        <div class="role">E/21/212</div>
+                        <a href="mailto:e21212@eng.pdn.ac.lk"
+                           style="color:var(--primary);text-decoration:none;font-size:0.95rem;">
+                               <i class="fas fa-envelope"></i> e21212@eng.pdn.ac.lk
+                        </a>
+                    </div>
+                </div>
+            <!-- Supervisors -->
+            <div class="row mt-4 g-3">
+                <div class="col-12 col-lg-6">
+                    <div style="background:var(--dark3);border:1px solid var(--border);border-radius:16px;padding:2rem;display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;height:100%">
+                        <div class="team-avatar" style="flex-shrink:0;width:70px;height:70px;font-size:1.4rem;overflow:hidden;border-radius:50%">
+                            <img src="img/supervisor.jpeg" alt="Supervisor" style="width:100%;height:100%;object-fit:cover;"
+                                 onerror="this.style.display='none';this.parentElement.innerHTML='S'">
+                        </div>
+                        <div>
+                            <div style="font-family:'Space Mono',monospace;font-size:0.7rem;color:var(--primary);letter-spacing:0.1em;margin-bottom:4px">PROJECT SUPERVISOR</div>
+                            <h5 style="font-family:'DM Serif Display',serif;font-weight:400;color:var(--text);margin-bottom:4px">Dr. Nalin Harischandra</h5>
+                            <p style="color:var(--text-muted);font-size:0.88rem;margin:0">Department of Electrical & Electronic Engineering · University of Peradeniya</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <div style="background:var(--dark3);border:1px solid var(--border);border-radius:16px;padding:2rem;display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;height:100%">
+                        <div class="team-avatar" style="flex-shrink:0;width:70px;height:70px;font-size:1.4rem;overflow:hidden;border-radius:50%">
+                            <img src="img/cosupervisor.jpeg" alt="Co-Supervisor" style="width:100%;height:100%;object-fit:cover;"
+                                 onerror="this.style.display='none';this.parentElement.innerHTML='C'">
+                        </div>
+                        <div>
+                            <div style="font-family:'Space Mono',monospace;font-size:0.7rem;color:var(--accent);letter-spacing:0.1em;margin-bottom:4px">CO-SUPERVISOR</div>
+                            <h5 style="font-family:'DM Serif Display',serif;font-weight:400;color:var(--text);margin-bottom:4px">Prof. Lilantha Samaranayake</h5>
+                            <p style="color:var(--text-muted);font-size:0.88rem;margin:0">Department of Electrical & Electronic Engineering · University of Peradeniya</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tech Stack -->
+    <section class="tech-section" id="tech">
+        <div class="container">
+            <div class="row mb-5">
+                <div class="col-lg-6">
+                    <div class="section-label">// TECH STACK</div>
+                    <h2 class="section-title">Tools & <span>Technologies</span></h2>
+                </div>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="tech-category">
+                        <div class="tech-category-title">Software & ML</div>
+                        <div class="tech-tags-wrap">
+                            <span class="tech-tag"><i class="fab fa-python"></i> Python</span>
+                            <span class="tech-tag">NumPy</span>
+                            <span class="tech-tag">SciPy</span>
+                            <span class="tech-tag">Matplotlib</span>
+                            <span class="tech-tag">ReservoirPy</span>
+                            <span class="tech-tag">Jupyter</span>
+                        </div>
+                    </div>
+                    <div class="tech-category">
+                        <div class="tech-category-title">Embedded / Firmware</div>
+                        <div class="tech-tags-wrap">
+                            <span class="tech-tag">C / C++</span>
+                            <span class="tech-tag">Arduino IDE</span>
+                            <span class="tech-tag">ESP-IDF</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="tech-category">
+                        <div class="tech-category-title">Hardware</div>
+                        <div class="tech-tags-wrap">
+                            <span class="tech-tag">Piezo Sensors</span>
+                            <span class="tech-tag">ESP32</span>
+                            <span class="tech-tag">ADC Modules</span>
+                            <span class="tech-tag">Op-Amp Circuits</span>
+                        </div>
+                    </div>
+                    <div class="tech-category">
+                        <div class="tech-category-title">Design & Fabrication</div>
+                        <div class="tech-tags-wrap">
+                            <span class="tech-tag">KiCad</span>
+                            <span class="tech-tag">Fusion 360</span>
+                            <span class="tech-tag">3D Printing</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="tech-category">
+                        <div class="tech-category-title">Collaboration & DevOps</div>
+                        <div class="tech-tags-wrap">
+                            <span class="tech-tag"><i class="fab fa-github"></i> GitHub</span>
+                            <span class="tech-tag">GitHub Pages</span>
+                            <span class="tech-tag">Markdown</span>
+                            <span class="tech-tag">LaTeX</span>
+                        </div>
+                    </div>
+                    <div class="tech-category">
+                        <div class="tech-category-title">Key Algorithms</div>
+                        <div class="tech-tags-wrap">
+                            <span class="tech-tag">Echo State Networks</span>
+                            <span class="tech-tag">Ridge Regression</span>
+                            <span class="tech-tag">FFT Analysis</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact / Links -->
+    <section style="background:var(--dark2);padding:4rem 0;" id="contact">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-4 mb-lg-0">
+                    <div class="section-label">// REPOSITORY & CONTACT</div>
+                    <h2 class="section-title" style="font-size:2rem">Find Us on <span>GitHub</span></h2>
+                    <p style="color:var(--text-muted);margin:1rem 0 1.5rem;line-height:1.8">All source code, datasets, schematics, and documentation are published on GitHub as the project progresses.</p>
+                    <a href="https://github.com" target="_blank" class="btn-primary-custom me-3">
+                        <i class="fab fa-github"></i> View Repository
+                    </a>
+                    <a href="mailto:e21117@eng.pdn.ac.lk" class="btn-outline-custom">
+                        <i class="fas fa-envelope"></i> Email Us
+                    </a>
+                </div>
+                <div class="col-lg-6">
+                    <div style="background:var(--dark3);border:1px solid var(--border);border-radius:16px;padding:2rem;font-family:'Space Mono',monospace;font-size:0.82rem;color:var(--text-muted)">
+                        <div style="color:var(--text-muted);margin-bottom:1rem;font-size:0.7rem">// git clone</div>
+                        <div style="color:var(--primary)">$ git clone https://github.com/<span style="color:var(--text)">your-username</span>/mechosense-fyp.git</div>
+                        <div style="margin-top:0.75rem;color:var(--text-muted)">Cloning into 'mechosense-fyp'...</div>
+                        <div style="color:var(--text-muted)">remote: Counting objects...</div>
+                        <div style="margin-top:0.75rem;color:var(--primary)">✓ <span style="color:var(--text-muted)">Repository cloned successfully</span></div>
+                        <div style="margin-top:0.5rem;color:var(--text-muted)">$ cd mechosense-fyp && ls</div>
+                        <div style="color:#7B5EA7">📁 src/ &nbsp; 📁 data/ &nbsp; 📁 hardware/ &nbsp; 📁 docs/</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row g-4 mb-4">
+                <div class="col-lg-4">
+                    <a href="index.html" class="footer-logo d-block mb-3"><i class="fas fa-wave-square me-2"></i>MECHOSENSE</a>
+                    <p>Final Year Project — Cancellation of Self-Sensing due to Ego-Motion of Vibration Based Mechanosensors.</p>
+                    <div class="footer-socials mt-3">
+                        <a href="https://github.com" target="_blank"><i class="fab fa-github"></i></a>
+                        <a href="mailto:fyp@university.edu"><i class="fas fa-envelope"></i></a>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <p style="color:var(--text);font-weight:600;font-size:0.85rem;margin-bottom:1rem">Navigate</p>
+                    <ul class="footer-links">
+                        <li><a href="#overview">Overview</a></li>
+                        <li><a href="#schedule">Schedule</a></li>
+                        <li><a href="#team">Team</a></li>
+                        <li><a href="#tech">Tech Stack</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <p style="color:var(--text);font-weight:600;font-size:0.85rem;margin-bottom:1rem">Schedule</p>
+                    <ul class="footer-links">
+                        <li><a href="#" onclick="showPanel('w12')">Week 1–2</a></li>
+                        <li><a href="#" onclick="showPanel('w3')">Week 3</a></li>
+                        <li><a href="#" onclick="showPanel('w45')">Week 4–5</a></li>
+                        <li><a href="#" onclick="showPanel('w69')">Week 6–9</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4">
+                    <p style="color:var(--text);font-weight:600;font-size:0.85rem;margin-bottom:1rem">Project Info</p>
+                    <p style="font-size:0.85rem">Degree: BEng Electrical &amp; Electronic Engineering</p>
+                    <p style="font-size:0.85rem;margin-top:0.5rem">Year: 2026 / 2027</p>
+                    <p style="font-size:0.85rem;margin-top:0.5rem">University: Your University of Peradeniya</p>
+                </div>
+            </div>
+            <div style="border-top:1px solid var(--border);padding-top:1.5rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+                <p style="margin:0">© 2026/27 MECHOSENSE Team. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top -->
+    <button id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- Scripts -->
+    <script src="js/bootstrap.bundle.min.js" onerror="this.src='https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js'"></script>
+    <script>
+        function toggleBlock(id) { const el = document.getElementById(id); el.style.display = el.style.display === 'none' ? 'block' : 'none'; }
+
+        // Schedule tabs
+        function showPanel(id) {
+            document.querySelectorAll('.schedule-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.schedule-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            const tabs = document.querySelectorAll('.schedule-tab');
+            const map = {w12:0,w3:1,w45:2,w69:3,w79:4,w1011:5,w1112:6,w1314:7};
+            if (map[id] !== undefined) tabs[map[id]].classList.add('active');
+            document.getElementById('schedule').scrollIntoView({behavior:'smooth', block:'start'});
+        }
+
+        // Navbar scroll shrink
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('.navbar');
+            if (window.scrollY > 50) nav.style.padding = '0';
+        });
+
+        // Back to top
+        window.addEventListener('scroll', () => {
+            const btn = document.getElementById('backToTop');
+            btn.classList.toggle('show', window.scrollY > 400);
+        });
+
+        // Bootstrap JS fallback
+        const bsScript = document.createElement('script');
+        bsScript.src = 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js';
+
+        // Animate elements on scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) e.target.style.opacity = '1';
+            });
+        }, { threshold: 0.1 });
+    </script>
+</body>
+</html>
